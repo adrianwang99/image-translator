@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>图片文字翻译 · 设置</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --fg:#0f1419; --muted:#6b7280; --line:#e5e7eb; --accent:#1d9bf0; --err:#d03030; --ok:#16a34a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0d10; --card:#16191d; --fg:#e7e9ea; --muted:#8b949e; --line:#2a2f36; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width: 720px; margin: 40px auto 80px; padding: 0 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; }
+  h2 { font-size: 15px; margin: 0 0 14px; }
+  label.f { display:block; margin: 14px 0 6px; font-weight: 600; font-size: 13px; }
+  label.f:first-of-type { margin-top: 0; }
+  input[type=text], input[type=password], select, textarea { width:100%; padding: 9px 11px; border-radius: 9px; border:1px solid var(--line); background: transparent; color: inherit; font: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); border-color: var(--accent); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > input { flex: 1; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
+  .hint a { color: var(--accent); }
+  .check { display:flex; gap:10px; align-items:flex-start; margin: 12px 0; cursor:pointer; }
+  .check input { margin-top: 4px; }
+  .check small { display:block; color: var(--muted); }
+  button { flex: none; white-space: nowrap; padding: 9px 16px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .6; cursor: default; }
+  .actions { display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+  .actions .status { flex: 1 1 100%; }
+  .status { font-size: 13px; }
+  .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+  #preview { display:none; margin-top: 16px; }
+  #preview .wrap { position: relative; display:inline-block; max-width:100%; }
+  #preview canvas { max-width: 100%; border-radius: 8px; display:block; }
+  #preview .box { position:absolute; border: 2px solid #ff3b6b; border-radius: 3px; }
+  #preview pre { white-space: pre-wrap; font-size: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); padding: 10px; border-radius: 8px; max-height: 240px; overflow: auto; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 5px; font-size:12px; }
+  .langs { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .langs label { display:flex; gap:5px; align-items:center; cursor:pointer; }
+  ul { padding-left: 20px; margin: 0; } li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>图片文字翻译</h1>
+  <p class="sub">识别网页图片中的外文，用你自己的大模型翻译，并把译文盖在原文位置上。</p>
+
+  <section>
+    <h2>① 大模型</h2>
+    <label class="f" for="provider">服务商</label>
+    <select id="provider"></select>
+
+    <label class="f" for="apiKey">API Key</label>
+    <div class="row"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只保存在本机浏览器里" /><button id="toggleKey" type="button">显示</button></div>
+    <div class="hint" id="keyHint"></div>
+
+    <label class="f" for="model">模型（需支持图片输入）</label>
+    <div class="row"><input id="model" type="text" list="modelList" spellcheck="false" /><button id="fetchModels" type="button">获取模型列表</button></div>
+    <datalist id="modelList"></datalist>
+    <div class="hint" id="modelHint"></div>
+
+    <label class="f" for="baseUrl">Base URL</label>
+    <input id="baseUrl" type="text" spellcheck="false" />
+    <div class="hint">一般不用改；走代理 / 中转时填你的地址。</div>
+  </section>
+
+  <section>
+    <h2>② 文字定位</h2>
+    <label class="check"><input type="radio" name="ocrMode" value="local" />
+      <span>本地 OCR 定位（推荐）<small>在浏览器里用 OCR 引擎精确框出每一行原文，大模型只负责翻译文字。位置准、更省 token，纯文本模型（如 DeepSeek）也能用。适合截图、文档、聊天记录。</small></span></label>
+    <label class="check"><input type="radio" name="ocrMode" value="vision" />
+      <span>大模型视觉定位<small>把图片发给视觉模型，一步完成定位和翻译。适合漫画、海报、照片里的艺术字，但位置可能有偏差。</small></span></label>
+    <div id="ocrLangBox">
+      <label class="f">图片原文语言（本地 OCR 用）</label>
+      <div id="ocrLangs" class="langs"></div>
+      <div class="hint">除英语外，其它语言第一次使用时会自动下载识别模型（几 MB，之后缓存在本机）。选得越多识别越慢。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>③ 翻译</h2>
+    <label class="f" for="targetLang">目标语言</label>
+    <input id="targetLang" type="text" list="langList" />
+    <datalist id="langList"></datalist>
+
+    <label class="f" for="extraPrompt">额外要求（可选）</label>
+    <textarea id="extraPrompt" placeholder="例如：术语表 LLM=大模型；语气口语化；保留英文品牌名"></textarea>
+
+    <label class="check"><input type="checkbox" id="autoViewer" />
+      <span>点开大图时自动翻译<small>推特点开图片查看器、或直接在新标签页打开图片时自动翻译</small></span></label>
+    <label class="check"><input type="checkbox" id="autoAll" />
+      <span>自动翻译所有滚动到的大图<small>省去点击，但每张图都会调用一次 API，费用较高</small></span></label>
+  </section>
+
+  <section>
+    <div class="actions">
+      <button class="primary" id="save">保存</button>
+      <button id="test">测试一下</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div id="preview">
+      <div class="wrap"><canvas id="testCanvas"></canvas></div>
+      <pre id="testOut"></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>使用方法</h2>
+    <ul>
+      <li>鼠标移到图片上，右上角会出现 <b>译</b> 按钮，点一下即可；译好后可以在「看原图 / 看译文」之间切换、复制译文、重新翻译。</li>
+      <li>快捷键 <kbd>Alt</kbd>+<kbd>T</kbd>（Mac 为 <kbd>⌥</kbd>+<kbd>T</kbd>）：翻译 / 切换鼠标所在的图片。可在 chrome://extensions/shortcuts 修改。</li>
+      <li>图片上点右键 →「翻译图片中的文字」。</li>
+      <li>同一张图只会请求一次，翻译结果会缓存到浏览器关闭。</li>
+    </ul>
+  </section>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

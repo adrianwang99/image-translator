@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "图片文字翻译 · Image Translator",
+  "version": "1.1.0",
+  "description": "一键识别网页图片（推特等）中的外文，用你自己的大模型 API 翻译，并把译文直接盖在原文位置上。",
+  "permissions": ["storage", "contextMenus", "scripting", "offscreen"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "图片文字翻译 · 设置",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "options.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "commands": {
+    "translate-hovered": {
+      "suggested_key": { "default": "Alt+T", "mac": "Alt+T" },
+      "description": "翻译 / 切换鼠标所在的图片"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
